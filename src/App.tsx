@@ -21,17 +21,25 @@ const headers: { key: BookKey; label: string }[] = [
 
 const VERIFY_STATUSES = ['已核验', '候选待确认', '多版本待定', '有出入', '存疑未采信', '未找到'];
 
-/** 各核验状态的色调（圆点 / 文字 / 选中底） */
-const verifyTone: Record<string, { dot: string; text: string; active: string }> = {
-  已核验: { dot: 'bg-verify-ok', text: 'text-verify-ok', active: 'bg-verify-ok border-verify-ok text-paper-light' },
-  有出入: { dot: 'bg-verify-error', text: 'text-verify-error', active: 'bg-verify-error border-verify-error text-paper-light' },
-  多版本待定: { dot: 'bg-verify-warn', text: 'text-verify-warn', active: 'bg-verify-warn border-verify-warn text-paper-light' },
-  候选待确认: { dot: 'bg-verify-info', text: 'text-verify-info', active: 'bg-verify-info border-verify-info text-paper-light' },
-  存疑未采信: { dot: 'bg-verify-mute', text: 'text-verify-mute', active: 'bg-verify-mute border-verify-mute text-paper-light' },
-  未找到: { dot: 'bg-verify-none', text: 'text-verify-none', active: 'bg-verify-none border-verify-none text-paper-light' },
+/** 核验状态：彩色标签（列表 / 弹窗 / 未选中的快捷按钮） */
+const verifyBadgeClass: Record<string, string> = {
+  已核验: 'bg-green-50 text-green-700 border-green-300',
+  有出入: 'bg-red-50 text-red-700 border-red-300',
+  多版本待定: 'bg-amber-50 text-amber-700 border-amber-300',
+  候选待确认: 'bg-blue-50 text-blue-700 border-blue-300',
+  存疑未采信: 'bg-gray-100 text-gray-600 border-gray-300',
+  未找到: 'bg-slate-100 text-slate-600 border-slate-300',
 };
 
-const defaultTone = { dot: 'bg-verify-none', text: 'text-ink-muted', active: 'bg-ink border-ink text-paper-light' };
+/** 核验状态：选中快捷按钮的实色底白字 */
+const verifySelectClass: Record<string, string> = {
+  已核验: 'bg-green-600 text-white border-green-600',
+  有出入: 'bg-red-600 text-white border-red-600',
+  多版本待定: 'bg-amber-500 text-white border-amber-500',
+  候选待确认: 'bg-blue-600 text-white border-blue-600',
+  存疑未采信: 'bg-gray-600 text-white border-gray-600',
+  未找到: 'bg-slate-500 text-white border-slate-500',
+};
 
 /** 从馆藏记录链接中提取 instanceId，拼出上海图书馆封面图外链（兜底，馆方多为自动生成的文字封面） */
 function getCoverUrl(book: Book): string {
@@ -63,7 +71,7 @@ function BookCover({ book, className = '' }: { book: Book; className?: string })
   if (!src) {
     return (
       <div
-        className={`${className} cover-blank flex-shrink-0 overflow-hidden rounded-[2px] flex items-center justify-center transition-transform duration-300`}
+        className={`${className} cover-blank flex-shrink-0 overflow-hidden rounded-md flex items-center justify-center transition-transform duration-300`}
         title="暂无封面"
       >
         <span className="font-serif text-[10px] leading-[1.25] text-[#7b6547] font-medium text-center px-1 line-clamp-3">
@@ -82,7 +90,7 @@ function BookCover({ book, className = '' }: { book: Book; className?: string })
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setSrcIndex(i => i + 1)}
-      className={`${className} flex-shrink-0 object-cover rounded-[2px] border border-ink/10 bg-paper-deep shadow-[2px_4px_10px_-4px_rgba(33,26,20,0.5)] transition-transform duration-300`}
+      className={`${className} flex-shrink-0 object-cover rounded-md border border-ink/10 bg-paper-deep shadow-[2px_4px_10px_-4px_rgba(33,26,20,0.5)] transition-transform duration-300`}
     />
   );
 }
@@ -247,38 +255,35 @@ export default function App() {
       );
     }
     return sortDirection === 'asc' ? (
-      <svg className="w-3 h-3 text-cinnabar ml-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-3 h-3 text-blue-600 ml-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 15l7-7 7 7" />
       </svg>
     ) : (
-      <svg className="w-3 h-3 text-cinnabar ml-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="w-3 h-3 text-blue-600 ml-1 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M19 9l-7 7-7-7" />
       </svg>
     );
   };
 
-  const VerifyBadge = ({ status }: { status: string }) => {
-    const tone = verifyTone[status] ?? defaultTone;
-    return (
-      <span className={`inline-flex items-center gap-1.5 text-xs whitespace-nowrap ${tone.text}`}>
-        <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${tone.dot}`} />
-        {status}
-      </span>
-    );
-  };
+  const VerifyBadge = ({ status }: { status: string }) => (
+    <span
+      className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap ${
+        verifyBadgeClass[status] ?? 'bg-gray-50 text-gray-600 border-gray-300'
+      }`}
+    >
+      {status}
+    </span>
+  );
 
   const StockBadge = ({ status }: { status: Book['在库状态'] }) =>
     status === '在库' ? (
-      <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-verify-ok">
-        <span className="w-1.5 h-1.5 rounded-full bg-verify-ok" />
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-green-50 text-green-700 rounded-full border border-green-300 whitespace-nowrap">
+        <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />
         在库
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-verify-warn">
-        <span className="relative flex w-1.5 h-1.5">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-verify-warn/50 animate-ping" />
-          <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-verify-warn" />
-        </span>
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium bg-orange-50 text-orange-700 rounded-full border border-orange-300 whitespace-nowrap">
+        <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse" />
         借出
       </span>
     );
@@ -296,10 +301,10 @@ export default function App() {
   const hasActiveFilter = Boolean(searchTerm || statusFilter || verifyFilter || sortField);
 
   const ledger: { no: string; label: string; value: number; color: string }[] = [
-    { no: '壹', label: '馆藏总量', value: stats.total, color: 'text-paper' },
-    { no: '贰', label: '在库', value: stats.inStock, color: 'text-[#a9c9ad]' },
-    { no: '叁', label: '已借出', value: stats.borrowed, color: 'text-[#e6b983]' },
-    { no: '肆', label: '出版信息已核验', value: stats.verified, color: 'text-gold-light' },
+    { no: '壹', label: '馆藏总量', value: stats.total, color: 'text-sky-300' },
+    { no: '贰', label: '在库', value: stats.inStock, color: 'text-green-300' },
+    { no: '叁', label: '已借出', value: stats.borrowed, color: 'text-orange-300' },
+    { no: '肆', label: '出版信息已核验', value: stats.verified, color: 'text-purple-300' },
   ];
 
   return (
@@ -334,7 +339,7 @@ export default function App() {
               {/* 朱砂方印 */}
               <div
                 aria-hidden="true"
-                className="hidden sm:flex flex-col items-center justify-center w-11 h-11 bg-cinnabar p-[3px] rounded-[3px] -rotate-3 shadow-[0_3px_10px_rgba(0,0,0,0.35)] select-none"
+                className="hidden sm:flex flex-col items-center justify-center w-11 h-11 bg-cinnabar p-[3px] rounded-md -rotate-3 shadow-[0_3px_10px_rgba(0,0,0,0.35)] select-none"
               >
                 <div className="w-full h-full border border-paper-light/50 flex items-center justify-center">
                   <span className="font-serif text-[12px] font-bold leading-[1.05] tracking-[0.06em] text-paper-light text-center">
@@ -348,7 +353,7 @@ export default function App() {
               <button
                 onClick={handleReset}
                 aria-label="重置检索条件"
-                className="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm tracking-[0.16em] text-paper/75 hover:text-gold-light border border-paper/20 hover:border-gold/60 rounded-[2px] transition-colors"
+                className="w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 flex items-center justify-center gap-2 text-xs sm:text-sm tracking-[0.16em] text-amber-200 bg-amber-400/10 hover:bg-amber-400/20 hover:text-amber-100 border border-amber-300/50 hover:border-amber-300 rounded-full transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -372,7 +377,7 @@ export default function App() {
                 ].join(' ')}
               >
                 <div className="flex items-center gap-2">
-                  <span className="font-serif text-[11px] text-gold-light/70">{item.no}</span>
+                  <span className={`font-serif text-[11px] font-semibold ${item.color}`}>{item.no}</span>
                   <span className="text-[11px] tracking-[0.28em] text-paper/50">{item.label}</span>
                 </div>
                 <p className={`mt-2.5 flex items-baseline gap-1.5 ${item.color}`}>
@@ -392,22 +397,22 @@ export default function App() {
 
       <main className="relative max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-7 lg:py-10">
         {loadError ? (
-          <div className="fade-rise bg-paper-light border border-cinnabar/25 rounded-[3px] shadow-card p-8 sm:p-14 text-center">
-            <div className="mx-auto w-14 h-14 border border-cinnabar/45 text-cinnabar font-serif text-2xl flex items-center justify-center rotate-[-4deg] rounded-[2px]">
+          <div className="fade-rise bg-paper-light border border-cinnabar/25 rounded-2xl shadow-card p-8 sm:p-14 text-center">
+            <div className="mx-auto w-14 h-14 border border-cinnabar/45 text-cinnabar font-serif text-2xl flex items-center justify-center rotate-[-4deg] rounded-2xl">
               ！
             </div>
             <p className="font-serif text-xl text-ink tracking-[0.14em] mt-5">书目数据加载失败</p>
             <p className="text-sm text-ink-muted mt-2 break-all">{loadError}</p>
             <button
               onClick={() => setReloadKey(k => k + 1)}
-              className="mt-6 px-5 py-2.5 bg-ink text-paper-light text-sm tracking-[0.18em] rounded-[2px] hover:bg-cinnabar transition-colors"
+              className="mt-6 px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-sm tracking-[0.18em] rounded-full transition-colors"
             >
               重新加载
             </button>
           </div>
         ) : !data ? (
-          <div className="fade-rise bg-paper-light border border-line rounded-[3px] shadow-card py-24 px-6 text-center">
-            <div className="mx-auto w-8 h-8 rounded-full border-2 border-line border-t-cinnabar animate-spin" />
+          <div className="fade-rise bg-paper-light border border-line rounded-2xl shadow-card py-24 px-6 text-center">
+            <div className="mx-auto w-8 h-8 rounded-full border-2 border-blue-200 border-t-blue-600 animate-spin" />
             <p className="font-serif text-base tracking-[0.2em] text-ink-soft mt-5">正在翻阅馆藏目录…</p>
             <p className="text-xs text-ink-muted mt-2 tracking-wide">书目数据加载中，请稍候</p>
           </div>
@@ -429,10 +434,10 @@ export default function App() {
 
             {/* ===================== 检索台 ===================== */}
             <section
-              className="fade-rise relative bg-paper-light border border-line rounded-[3px] shadow-card"
+              className="fade-rise relative bg-paper-light border border-line rounded-2xl shadow-card"
               style={{ animationDelay: '0.06s' }}
             >
-              <div className="absolute -top-px left-0 h-[3px] w-24 bg-cinnabar" />
+              <div className="absolute top-0 left-6 h-[3px] w-24 rounded-b-full bg-cinnabar" />
               <div className="p-5 sm:p-7">
                 <div className="flex items-end justify-between gap-4 mb-5">
                   <div>
@@ -452,7 +457,7 @@ export default function App() {
 
                 <div className="flex flex-col lg:flex-row gap-3">
                   <div className="flex-1 relative group">
-                    <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-ink-muted group-focus-within:text-cinnabar transition-colors">
+                    <span className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-ink-muted group-focus-within:text-blue-600 transition-colors">
                       <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                       </svg>
@@ -465,7 +470,7 @@ export default function App() {
                         setCurrentPage(1);
                       }}
                       placeholder="输入关键词搜索：文献名、责任者、出版社、索书号、ISBN..."
-                      className="w-full h-12 pl-11 pr-10 bg-paper/50 border border-line rounded-[2px] text-[15px] text-ink placeholder:text-ink-muted/65 focus:border-cinnabar focus:bg-paper-light focus:ring-2 focus:ring-cinnabar/10 outline-none transition-all"
+                      className="w-full h-12 pl-11 pr-10 bg-paper/50 border border-line rounded-full text-[15px] text-ink placeholder:text-ink-muted/65 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/25 outline-none transition-all"
                     />
                     {searchTerm && (
                       <button
@@ -473,7 +478,7 @@ export default function App() {
                           setSearchTerm('');
                           setCurrentPage(1);
                         }}
-                        className="absolute inset-y-0 right-3 flex items-center text-ink-muted hover:text-cinnabar transition-colors"
+                        className="absolute inset-y-0 right-3 flex items-center text-ink-muted hover:text-blue-600 transition-colors"
                         aria-label="清空搜索"
                       >
                         <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -491,7 +496,7 @@ export default function App() {
                           setSearchField(e.target.value);
                           setCurrentPage(1);
                         }}
-                        className="appearance-none w-full lg:w-auto lg:min-w-[122px] h-12 pl-3.5 pr-9 bg-paper/50 border border-line rounded-[2px] text-sm text-ink-soft focus:border-cinnabar focus:bg-paper-light outline-none transition-all cursor-pointer"
+                        className="appearance-none w-full lg:w-auto lg:min-w-[122px] h-12 pl-3.5 pr-9 bg-paper/50 border border-line rounded-xl text-sm text-ink-soft focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/25 outline-none transition-all cursor-pointer"
                         aria-label="搜索字段"
                       >
                         <option value="all">全部字段</option>
@@ -513,7 +518,7 @@ export default function App() {
                           setStatusFilter(e.target.value);
                           setCurrentPage(1);
                         }}
-                        className="appearance-none w-full lg:w-auto lg:min-w-[114px] h-12 pl-3.5 pr-9 bg-paper/50 border border-line rounded-[2px] text-sm text-ink-soft focus:border-cinnabar focus:bg-paper-light outline-none transition-all cursor-pointer"
+                        className="appearance-none w-full lg:w-auto lg:min-w-[114px] h-12 pl-3.5 pr-9 bg-paper/50 border border-line rounded-xl text-sm text-ink-soft focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/25 outline-none transition-all cursor-pointer"
                         aria-label="在库状态"
                       >
                         <option value="">全部状态</option>
@@ -532,7 +537,7 @@ export default function App() {
                           setVerifyFilter(e.target.value);
                           setCurrentPage(1);
                         }}
-                        className="appearance-none w-full lg:w-auto lg:min-w-[138px] h-12 pl-3.5 pr-9 bg-paper/50 border border-line rounded-[2px] text-sm text-ink-soft focus:border-cinnabar focus:bg-paper-light outline-none transition-all cursor-pointer"
+                        className="appearance-none w-full lg:w-auto lg:min-w-[138px] h-12 pl-3.5 pr-9 bg-paper/50 border border-line rounded-xl text-sm text-ink-soft focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/25 outline-none transition-all cursor-pointer"
                         aria-label="核验状态"
                       >
                         <option value="">全部核验状态</option>
@@ -549,67 +554,75 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 快捷索引 */}
-                <div className="mt-5 pt-4 border-t border-dashed border-line flex flex-wrap items-center gap-x-5 gap-y-3">
-                  <div className="flex flex-wrap items-center gap-1">
-                    <span className="text-[11px] tracking-[0.22em] text-ink-muted mr-2">馆藏状态</span>
-                    {[
-                      { value: '', label: '全部' },
-                      { value: '在库', label: '在库' },
-                      { value: '借出', label: '借出' },
-                    ].map(item => (
+                {/* 快捷筛选：彩色胶囊按钮，状态一眼可辨 */}
+                <div className="mt-5 pt-4 border-t border-dashed border-line flex flex-wrap items-center gap-x-2 gap-y-2.5">
+                  <span className="text-xs text-ink-muted tracking-wide mr-1">快捷：</span>
+                  <button
+                    onClick={() => {
+                      setStatusFilter('');
+                      setCurrentPage(1);
+                    }}
+                    className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                      statusFilter === ''
+                        ? 'bg-gray-800 text-white border-gray-800'
+                        : 'bg-gray-100 text-gray-600 border-gray-300 hover:bg-gray-200'
+                    }`}
+                  >
+                    全部
+                  </button>
+                  <button
+                    onClick={() => {
+                      setStatusFilter(statusFilter === '在库' ? '' : '在库');
+                      setCurrentPage(1);
+                    }}
+                    className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                      statusFilter === '在库'
+                        ? 'bg-green-600 text-white border-green-600'
+                        : 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100'
+                    }`}
+                  >
+                    ✓ 在库
+                  </button>
+                  <button
+                    onClick={() => {
+                      setStatusFilter(statusFilter === '借出' ? '' : '借出');
+                      setCurrentPage(1);
+                    }}
+                    className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                      statusFilter === '借出'
+                        ? 'bg-orange-600 text-white border-orange-600'
+                        : 'bg-orange-50 text-orange-700 border-orange-300 hover:bg-orange-100'
+                    }`}
+                  >
+                    ✗ 借出
+                  </button>
+
+                  <span className="w-px h-4 bg-line mx-1.5 hidden sm:inline-block" />
+
+                  {VERIFY_STATUSES.map(s => {
+                    const active = verifyFilter === s;
+                    return (
                       <button
-                        key={item.value}
+                        key={s}
                         onClick={() => {
-                          setStatusFilter(item.value);
+                          setVerifyFilter(active ? '' : s);
                           setCurrentPage(1);
                         }}
-                        className={`px-2.5 py-1 text-xs tracking-wide border-b-2 transition-colors ${
-                          statusFilter === item.value
-                            ? 'border-cinnabar text-cinnabar font-medium'
-                            : 'border-transparent text-ink-soft hover:text-ink hover:border-line'
+                        className={`px-3 py-1 text-xs rounded-full border transition-colors ${
+                          active
+                            ? `${verifySelectClass[s]} shadow-sm`
+                            : `${verifyBadgeClass[s]} hover:brightness-95`
                         }`}
                       >
-                        {item.label}
+                        {s}
                       </button>
-                    ))}
-                  </div>
-
-                  <span className="hidden sm:block w-px h-4 bg-line" />
-
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] tracking-[0.22em] text-ink-muted mr-1.5">核验</span>
-                    {VERIFY_STATUSES.map(s => {
-                      const tone = verifyTone[s] ?? defaultTone;
-                      const active = verifyFilter === s;
-                      return (
-                        <button
-                          key={s}
-                          onClick={() => {
-                            setVerifyFilter(active ? '' : s);
-                            setCurrentPage(1);
-                          }}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-[2px] border transition-colors ${
-                            active
-                              ? tone.active
-                              : 'border-transparent text-ink-soft hover:bg-paper hover:border-line'
-                          }`}
-                        >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
-                              active ? 'bg-paper-light' : tone.dot
-                            }`}
-                          />
-                          {s}
-                        </button>
-                      );
-                    })}
-                  </div>
+                    );
+                  })}
 
                   {hasActiveFilter && (
                     <button
                       onClick={handleReset}
-                      className="ml-auto text-[11px] tracking-[0.12em] text-ink-muted hover:text-cinnabar underline underline-offset-4 decoration-line hover:decoration-cinnabar transition-colors"
+                      className="ml-auto text-xs text-blue-600 hover:text-blue-800 underline underline-offset-2 transition-colors"
                     >
                       清除条件
                     </button>
@@ -620,19 +633,19 @@ export default function App() {
 
             {/* ===================== 书目列表 ===================== */}
             <section
-              className="fade-rise mt-6 bg-paper-light border border-line rounded-[3px] shadow-card overflow-hidden"
+              className="fade-rise mt-6 bg-paper-light border border-line rounded-2xl shadow-card overflow-hidden"
               style={{ animationDelay: '0.12s' }}
             >
               {filteredData.length === 0 ? (
                 <div className="py-20 px-6 text-center">
-                  <div className="mx-auto w-14 h-14 border border-cinnabar/45 text-cinnabar font-serif text-2xl flex items-center justify-center rotate-[-4deg] rounded-[2px]">
+                  <div className="mx-auto w-14 h-14 border border-cinnabar/45 text-cinnabar font-serif text-2xl flex items-center justify-center rotate-[-4deg] rounded-2xl">
                     空
                   </div>
                   <p className="mt-5 font-serif text-xl text-ink tracking-[0.14em]">未检得相符书目</p>
                   <p className="mt-2 text-sm text-ink-muted tracking-wide">请调整关键词或筛选条件后再试</p>
                   <button
                     onClick={handleReset}
-                    className="mt-6 px-5 py-2.5 bg-ink text-paper-light text-sm tracking-[0.18em] rounded-[2px] hover:bg-cinnabar transition-colors"
+                    className="mt-6 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm tracking-[0.18em] rounded-full transition-colors"
                   >
                     重置检索条件
                   </button>
@@ -647,7 +660,7 @@ export default function App() {
                           {headers.map(h => (
                             <th
                               key={h.key}
-                              className="px-4 py-3.5 text-left text-[11px] font-medium tracking-[0.16em] text-ink-soft whitespace-nowrap cursor-pointer hover:text-cinnabar transition-colors select-none"
+                              className="px-4 py-3.5 text-left text-[11px] font-medium tracking-[0.16em] text-ink-soft whitespace-nowrap cursor-pointer hover:text-blue-600 transition-colors select-none"
                               onClick={() => handleSort(h.key)}
                             >
                               {h.label} <SortIcon field={h.key} />
@@ -662,10 +675,10 @@ export default function App() {
                         {paginatedData.map(row => (
                           <tr
                             key={row.id}
-                            className="group border-b border-line/70 last:border-0 hover:bg-paper/75 transition-colors"
+                            className="group border-b border-line/70 last:border-0 hover:bg-blue-50/60 transition-colors"
                           >
                             <td className="px-4 py-3 whitespace-nowrap">
-                              <span className="inline-block border border-line border-l-2 border-l-cinnabar bg-paper/60 px-2 py-0.5 font-mono text-[12.5px] text-ink-soft tracking-wide">
+                              <span className="inline-block rounded-lg border border-amber-300 bg-amber-100 px-2 py-0.5 font-mono text-[12.5px] font-bold text-amber-900 tracking-wide shadow-sm">
                                 {highlightText(row.编号, searchTerm)}
                               </span>
                             </td>
@@ -718,7 +731,7 @@ export default function App() {
                                   href={row.豆瓣链接}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-xs text-ink-muted hover:text-cinnabar border-b border-transparent hover:border-cinnabar transition-colors"
+                                  className="text-xs text-blue-600 hover:text-blue-800 hover:underline transition-colors"
                                   onClick={e => e.stopPropagation()}
                                 >
                                   豆瓣 ↗
@@ -745,7 +758,7 @@ export default function App() {
                             <td className="px-4 py-3">
                               <button
                                 onClick={() => setSelectedBook(row)}
-                                className="inline-flex items-center gap-1.5 text-xs tracking-[0.12em] text-ink-muted group-hover:text-cinnabar transition-colors whitespace-nowrap"
+                                className="inline-flex items-center gap-1.5 text-xs tracking-[0.12em] text-blue-600 hover:text-blue-800 transition-colors whitespace-nowrap"
                               >
                                 详情
                                 <span className="inline-block transition-transform group-hover:translate-x-0.5">→</span>
@@ -762,15 +775,15 @@ export default function App() {
                     {paginatedData.map(row => (
                       <div
                         key={row.id}
-                        className="p-4 sm:p-5 active:bg-paper/70 transition-colors cursor-pointer"
+                        className="p-4 sm:p-5 active:bg-blue-50/60 transition-colors cursor-pointer"
                         onClick={() => setSelectedBook(row)}
                       >
                         <div className="flex items-start gap-3.5">
                           <BookCover book={row} className="w-14 h-[76px]" />
                           <div className="flex-1 min-w-0 flex justify-between items-start gap-2">
                             <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-1.5">
-                                <span className="inline-flex items-center border border-line border-l-2 border-l-cinnabar bg-paper/60 px-2 py-0.5 font-mono text-xs text-ink-soft tracking-wide">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mb-1.5">
+                                <span className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-100 px-2 py-0.5 font-mono text-xs font-bold text-amber-900 tracking-wide shadow-sm">
                                   {highlightText(row.编号, searchTerm)}
                                 </span>
                                 <StockBadge status={row.在库状态} />
@@ -804,7 +817,7 @@ export default function App() {
                                 href={row.豆瓣链接}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs text-ink-muted hover:text-cinnabar flex-shrink-0 border-b border-transparent hover:border-cinnabar transition-colors"
+                                className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex-shrink-0 transition-colors"
                                 onClick={e => e.stopPropagation()}
                               >
                                 豆瓣 ↗
@@ -838,7 +851,7 @@ export default function App() {
                         <button
                           onClick={() => setCurrentPage(1)}
                           disabled={currentPage === 1}
-                          className="w-8 h-8 flex items-center justify-center text-sm rounded-[2px] text-ink-soft hover:bg-paper hover:text-cinnabar disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
+                          className="w-8 h-8 flex items-center justify-center text-sm rounded-full text-ink-soft hover:bg-blue-50 hover:text-blue-600 disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
                           aria-label="第一页"
                         >
                           «
@@ -846,7 +859,7 @@ export default function App() {
                         <button
                           onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                           disabled={currentPage === 1}
-                          className="w-8 h-8 flex items-center justify-center text-base rounded-[2px] text-ink-soft hover:bg-paper hover:text-cinnabar disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
+                          className="w-8 h-8 flex items-center justify-center text-base rounded-full text-ink-soft hover:bg-blue-50 hover:text-blue-600 disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
                           aria-label="上一页"
                         >
                           ‹
@@ -855,10 +868,10 @@ export default function App() {
                           <button
                             key={page}
                             onClick={() => setCurrentPage(page)}
-                            className={`w-8 h-8 text-sm font-serif rounded-[2px] transition-colors tabular-nums ${
+                            className={`w-8 h-8 text-sm font-serif rounded-full transition-colors tabular-nums ${
                               currentPage === page
-                                ? 'bg-ink text-paper-light'
-                                : 'text-ink-soft hover:bg-paper hover:text-cinnabar'
+                                ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                                : 'text-blue-600 hover:bg-blue-50'
                             }`}
                           >
                             {page}
@@ -867,7 +880,7 @@ export default function App() {
                         <button
                           onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                           disabled={currentPage === totalPages}
-                          className="w-8 h-8 flex items-center justify-center text-base rounded-[2px] text-ink-soft hover:bg-paper hover:text-cinnabar disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
+                          className="w-8 h-8 flex items-center justify-center text-base rounded-full text-ink-soft hover:bg-blue-50 hover:text-blue-600 disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
                           aria-label="下一页"
                         >
                           ›
@@ -875,7 +888,7 @@ export default function App() {
                         <button
                           onClick={() => setCurrentPage(totalPages)}
                           disabled={currentPage === totalPages}
-                          className="w-8 h-8 flex items-center justify-center text-sm rounded-[2px] text-ink-soft hover:bg-paper hover:text-cinnabar disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
+                          className="w-8 h-8 flex items-center justify-center text-sm rounded-full text-ink-soft hover:bg-blue-50 hover:text-blue-600 disabled:text-ink-muted/40 disabled:hover:bg-transparent disabled:hover:text-ink-muted/40 disabled:cursor-not-allowed transition-colors"
                           aria-label="最后一页"
                         >
                           »
@@ -914,7 +927,7 @@ export default function App() {
             role="dialog"
             aria-modal="true"
             aria-label="馆藏书目详情"
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-paper-light border border-ink/15 rounded-[3px] shadow-[0_32px_80px_-24px_rgba(15,11,8,0.7)]"
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-paper-light border border-ink/15 rounded-2xl shadow-[0_32px_80px_-24px_rgba(15,11,8,0.7)]"
             style={{ animation: 'card-in 0.28s cubic-bezier(0.22, 0.7, 0.3, 1)' }}
             onClick={e => e.stopPropagation()}
           >
@@ -927,7 +940,7 @@ export default function App() {
                 <p className="text-[11px] tracking-[0.28em] text-cinnabar">馆藏目录卡 · CATALOG CARD</p>
                 <button
                   onClick={() => setSelectedBook(null)}
-                  className="w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full text-ink-muted hover:text-cinnabar hover:bg-paper transition-colors flex-shrink-0"
+                  className="w-8 h-8 -mr-1.5 flex items-center justify-center rounded-full text-ink-muted hover:text-blue-600 hover:bg-blue-50 transition-colors flex-shrink-0"
                   aria-label="关闭"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -941,7 +954,7 @@ export default function App() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs">
                     <span className="text-[11px] tracking-[0.2em] text-ink-muted">索书号</span>
-                    <span className="inline-flex items-center border border-line border-l-2 border-l-cinnabar bg-paper/60 px-2 py-0.5 font-mono text-[13px] text-ink-soft tracking-wide">
+                    <span className="inline-flex items-center rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-0.5 font-mono text-[13px] font-bold text-amber-900 tracking-wide shadow-sm">
                       {selectedBook.编号}
                     </span>
                     <StockBadge status={selectedBook.在库状态} />
@@ -986,7 +999,7 @@ export default function App() {
                         href={selectedBook.豆瓣链接}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-xs text-cinnabar hover:text-cinnabar-dark underline underline-offset-2 decoration-cinnabar/40 break-all"
+                        className="font-mono text-xs text-blue-600 hover:text-blue-800 underline underline-offset-2 decoration-blue-400 break-all"
                       >
                         {selectedBook.豆瓣链接}
                       </a>
@@ -1007,13 +1020,14 @@ export default function App() {
                     <StockBadge status={selectedBook.在库状态} />
                   </dd>
                 </div>
-                {selectedBook.借用人 && (
-                  <div className="grid grid-cols-[84px_1fr] gap-4 py-2.5 items-baseline">
-                    <dt className="text-[11px] tracking-[0.2em] text-verify-warn">借用人</dt>
-                    <dd className="text-sm text-verify-warn font-medium">{selectedBook.借用人}</dd>
-                  </div>
-                )}
               </dl>
+
+              {selectedBook.借用人 && (
+                <div className="mt-3 flex items-center gap-3 p-3 bg-orange-50 border border-orange-200 rounded-xl">
+                  <span className="text-[11px] tracking-[0.2em] text-orange-600 w-[60px] flex-shrink-0">借用人</span>
+                  <span className="text-sm text-orange-700 font-medium">{selectedBook.借用人}</span>
+                </div>
+              )}
 
               {/* 核验信息 */}
               <div className="mt-6">
@@ -1023,22 +1037,22 @@ export default function App() {
                 </h3>
                 <div className="space-y-3">
                   {selectedBook.核验来源 && (
-                    <div className="border-l-2 border-gold/60 pl-3.5">
-                      <p className="text-[11px] tracking-[0.18em] text-ink-muted mb-1">核验来源</p>
+                    <div className="border-l-2 border-blue-400 pl-3.5">
+                      <p className="text-[11px] tracking-[0.18em] text-blue-600 mb-1">核验来源</p>
                       <p className="text-sm text-ink-soft break-words leading-relaxed">{selectedBook.核验来源}</p>
                     </div>
                   )}
                   {selectedBook.核验说明 && (
-                    <div className="border-l-2 border-gold/60 pl-3.5">
-                      <p className="text-[11px] tracking-[0.18em] text-ink-muted mb-1">核验说明</p>
+                    <div className="border-l-2 border-blue-400 pl-3.5">
+                      <p className="text-[11px] tracking-[0.18em] text-blue-600 mb-1">核验说明</p>
                       <p className="text-sm text-ink-soft whitespace-pre-wrap break-words leading-relaxed">
                         {selectedBook.核验说明}
                       </p>
                     </div>
                   )}
                   {selectedBook.候选记录 && (
-                    <div className="border-l-2 border-verify-warn/70 bg-paper/50 pl-3.5 pr-3 py-2">
-                      <p className="text-[11px] tracking-[0.18em] text-verify-warn mb-1">候选记录（未采信）</p>
+                    <div className="border-l-2 border-orange-400 bg-orange-50/70 pl-3.5 pr-3 py-2">
+                      <p className="text-[11px] tracking-[0.18em] text-orange-600 mb-1">候选记录（未采信）</p>
                       <p className="text-sm text-ink-soft whitespace-pre-wrap break-words leading-relaxed">
                         {selectedBook.候选记录}
                       </p>
@@ -1051,7 +1065,7 @@ export default function App() {
                           href={selectedBook.馆藏记录}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm text-cinnabar hover:text-cinnabar-dark border-b border-cinnabar/40 hover:border-cinnabar pb-0.5 transition-colors"
+                          className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 border-b border-blue-300 hover:border-blue-600 pb-0.5 transition-colors"
                         >
                           查看上海图书馆馆藏记录
                           <span aria-hidden="true">↗</span>
@@ -1062,7 +1076,7 @@ export default function App() {
                           href={selectedBook.国图记录}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm text-cinnabar hover:text-cinnabar-dark border-b border-cinnabar/40 hover:border-cinnabar pb-0.5 transition-colors"
+                          className="inline-flex items-center gap-1.5 text-sm text-blue-600 hover:text-blue-800 border-b border-blue-300 hover:border-blue-600 pb-0.5 transition-colors"
                         >
                           查看国家图书馆记录
                           <span aria-hidden="true">↗</span>
