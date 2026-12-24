@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
-import { bookDatabase, type Book } from './data/books';
+import { useEffect, useState, useMemo } from 'react';
+import type { Book } from './types';
 import siteLogo from './assets/logo.png';
 
 type BookKey = keyof Book;
 
-const data = bookDatabase;
+/** 书目数据以独立 JSON 文件异步加载：改数据只需替换 public/books.json，不必重新打包 JS */
+const BOOKS_URL = `${import.meta.env.BASE_URL}books.json`;
 
 const headers: { key: BookKey; label: string }[] = [
   { key: '编号', label: '索书号' },
@@ -88,9 +89,36 @@ export default function App() {
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [selectedBook, setSelectedBook] = useState<Book | null>(null);
 
+  // 异步加载书目数据
+  const [data, setData] = useState<Book[] | null>(null);
+  const [loadError, setLoadError] = useState<string>('');
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadError('');
+    fetch(BOOKS_URL, { cache: 'no-cache' })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((list: unknown) => {
+        if (cancelled) return;
+        if (!Array.isArray(list)) throw new Error('数据格式不正确');
+        setData(list as Book[]);
+      })
+      .catch(err => {
+        if (cancelled) return;
+        setLoadError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
+
   // 搜索过滤 + 状态/核验筛选 + 排序
   const filteredData = useMemo(() => {
-    let result = data;
+    let result = data ?? [];
 
     if (statusFilter) {
       result = result.filter(book => book.在库状态 === statusFilter);
@@ -135,7 +163,7 @@ export default function App() {
     }
 
     return result;
-  }, [searchTerm, searchField, statusFilter, verifyFilter, sortField, sortDirection]);
+  }, [data, searchTerm, searchField, statusFilter, verifyFilter, sortField, sortDirection]);
 
   // 分页
   const totalPages = Math.ceil(filteredData.length / itemsPerPage);
@@ -146,11 +174,12 @@ export default function App() {
 
   // 统计信息
   const stats = useMemo(() => {
-    const inStock = data.filter(b => b.在库状态 === '在库').length;
-    const borrowed = data.filter(b => b.在库状态 === '借出').length;
-    const verified = data.filter(b => b.核验状态 === '已核验').length;
-    return { total: data.length, inStock, borrowed, verified };
-  }, []);
+    const list = data ?? [];
+    const inStock = list.filter(b => b.在库状态 === '在库').length;
+    const borrowed = list.filter(b => b.在库状态 === '借出').length;
+    const verified = list.filter(b => b.核验状态 === '已核验').length;
+    return { total: list.length, inStock, borrowed, verified };
+  }, [data]);
 
   const handleSort = (field: BookKey) => {
     if (sortField === field) {
@@ -255,7 +284,9 @@ export default function App() {
             />
             <div className="min-w-0">
               <h1 className="text-lg sm:text-xl font-bold text-[#4a3410] truncate">编研部藏书检索系统</h1>
-              <p className="text-xs text-[#7a5c2e] truncate">馆藏书目数据库 · 共收录 {stats.total} 条记录</p>
+              <p className="text-xs text-[#7a5c2e] truncate">
+                {data ? `馆藏书目数据库 · 共收录 ${stats.total} 条记录` : '馆藏书目数据库 · 正在加载书目数据…'}
+              </p>
             </div>
           </div>
           <button
@@ -271,6 +302,24 @@ export default function App() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {loadError ? (
+          <div className="bg-white rounded-xl border border-red-200 p-8 text-center shadow-sm">
+            <p className="text-red-600 font-medium">书目数据加载失败</p>
+            <p className="text-sm text-gray-500 mt-1 break-all">{loadError}</p>
+            <button
+              onClick={() => setReloadKey(k => k + 1)}
+              className="mt-4 px-4 py-2 text-sm rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition-colors"
+            >
+              重新加载
+            </button>
+          </div>
+        ) : !data ? (
+          <div className="bg-white rounded-xl border border-gray-200/80 p-10 text-center shadow-sm">
+            <div className="inline-block w-8 h-8 border-2 border-amber-300 border-t-amber-600 rounded-full animate-spin" />
+            <p className="text-sm text-gray-500 mt-4">正在加载书目数据…</p>
+          </div>
+        ) : (
+          <>
         {/* 统计卡片 */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-white rounded-xl p-4 border border-gray-200/80 shadow-sm">
@@ -652,9 +701,11 @@ export default function App() {
 
         {/* 底部 */}
         <div className="mt-6 text-center text-sm text-gray-400 pb-8">
-          <p>书目数据已内嵌于网页中，无需上传文件即可直接搜索</p>
+          <p>书目数据由 books.json 异步加载，无需上传文件即可直接搜索</p>
           <p className="mt-1">支持按索书号、文献名、责任者、出版社、ISBN/ISSN编号、核验状态等多字段检索</p>
         </div>
+          </>
+        )}
       </main>
 
       {/* 图书详情弹窗 */}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从《编研部藏书名册（核验补全版）.xlsx》生成前端使用的 src/data/books.ts。
+"""从《编研部藏书名册（核验补全版）.xlsx》生成前端异步加载的 public/books.json。
 
 用法：
     python3 scripts/build_books.py [xlsx 路径]
@@ -18,40 +18,8 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_XLSX = ROOT / "data" / "藏书名册（核验补全版）.xlsx"
-OUT_TS = ROOT / "src" / "data" / "books.ts"
+OUT_JSON = ROOT / "public" / "books.json"
 SHEET_NAME = "藏书名册（核验补全）"
-
-HEADER = """// 本文件由 scripts/build_books.py 自动生成，请勿手工编辑。
-// 数据来源：《编研部藏书名册（核验补全版）.xlsx》→「藏书名册（核验补全）」表
-// 重新生成：python3 scripts/build_books.py
-
-export interface Book {
-  /** 内部唯一键（用于列表 key，原表“编号”存在重复） */
-  id: number;
-  /** 原表序号，空值时为 null */
-  序号: number | null;
-  编号: string;
-  文献名: string;
-  责任者: string;
-  年份: number | null;
-  出版社: string;
-  /** 豆瓣条目链接（原表“豆瓣信息”列实为 URL；G 列缺失时回退到 P 列链接） */
-  豆瓣链接: string;
-  在库状态: '在库' | '借出';
-  借用人: string;
-  'ISBN/ISSN编号': string;
-  /** 出版信息核验状态：已核验 / 有出入 / 多版本待定 / 候选待确认 / 存疑未采信 / 未找到 */
-  核验状态: string;
-  核验来源: string;
-  核验说明: string;
-  /** 未采信的候选馆藏记录（多条以换行分隔） */
-  候选记录: string;
-  /** 上海图书馆馆藏记录链接（O 列超链接） */
-  馆藏记录: string;
-}
-
-"""
-
 
 def clean(value) -> str:
     if value is None:
@@ -116,18 +84,16 @@ def main() -> None:
         raise SystemExit(f"找不到数据文件：{xlsx}")
     books = build_rows(xlsx)
 
-    lines = [HEADER, "export const bookDatabase: Book[] = [\n"]
-    for b in books:
-        lines.append("  " + json.dumps(b, ensure_ascii=False) + ",\n")
-    lines.append("];\n")
-
-    OUT_TS.parent.mkdir(parents=True, exist_ok=True)
-    OUT_TS.write_text("".join(lines), encoding="utf-8")
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(
+        json.dumps(books, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     status_count: dict[str, int] = {}
     for b in books:
         status_count[b["核验状态"]] = status_count.get(b["核验状态"], 0) + 1
-    print(f"已生成 {OUT_TS.relative_to(ROOT)}：共 {len(books)} 条书目")
+    print(f"已生成 {OUT_JSON.relative_to(ROOT)}：共 {len(books)} 条书目")
     print("核验状态分布：" + "，".join(f"{k} {v}" for k, v in status_count.items()))
 
 
