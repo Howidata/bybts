@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_XLSX = ROOT / "data" / "藏书名册（核验补全版）.xlsx"
 OUT_JSON = ROOT / "public" / "books.json"
 COVERS_INDEX = ROOT / "public" / "covers" / "index.json"
+COVERS_OVERRIDES = ROOT / "public" / "covers" / "overrides.json"
 SHEET_NAME = "藏书名册（核验补全）"
 
 def clean(value) -> str:
@@ -118,10 +119,19 @@ def main() -> None:
     covers = {}
     if COVERS_INDEX.exists():
         covers = json.loads(COVERS_INDEX.read_text(encoding="utf-8"))
+    # 人工指定封面（按索书号覆盖，用于豆瓣无条目或上图封面错配的书）
+    overrides = {}
+    if COVERS_OVERRIDES.exists():
+        overrides = json.loads(COVERS_OVERRIDES.read_text(encoding="utf-8"))
     for b in books:
         m = re.search(r"/subject/(\d+)", b["豆瓣链接"])
         sid = m.group(1) if m else ""
-        b["封面"] = f"covers/{covers[sid]}" if sid and sid in covers else ""
+        if b["编号"] in overrides:
+            b["封面"] = f"covers/{overrides[b['编号']]}"
+        elif sid and sid in covers:
+            b["封面"] = f"covers/{covers[sid]}"
+        else:
+            b["封面"] = ""
 
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
     OUT_JSON.write_text(

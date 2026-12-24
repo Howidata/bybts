@@ -41,12 +41,21 @@ const verifySelectClass: Record<string, string> = {
   未找到: 'bg-slate-500 text-white border-slate-500',
 };
 
+/**
+ * 上海图书馆封面接口存在张冠李戴的情况（记录本身绑定了错误的书影），命中后不再外链兜底，直接显示书壳占位卡。
+ * 例：编图-215《上海工人三次武装起义研究》被配成了《未来新金属》的封面。
+ */
+const BROKEN_SH_COVERS = new Set([
+  '6e9d34b7-10f8-48f9-803d-9d3a177b0271', // 编图-215 上海工人三次武装起义研究
+]);
+
 /** 从馆藏记录链接中提取 instanceId，拼出上海图书馆封面图外链（兜底，馆方多为自动生成的文字封面） */
 function getCoverUrl(book: Book): string {
   const link = book.馆藏记录;
   if (!link) return '';
   const match = link.match(/\/Record\/([^/?#]+)/);
-  return match ? `https://vufind.library.sh.cn/Cover/Show?instanceId=${match[1]}` : '';
+  if (!match || BROKEN_SH_COVERS.has(match[1])) return '';
+  return `https://vufind.library.sh.cn/Cover/Show?instanceId=${match[1]}`;
 }
 
 /** 本地缓存的豆瓣真实书影（构建时抓取并压缩，路径相对站点根目录） */

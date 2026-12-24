@@ -28,4 +28,5 @@
 
 - 更新名册：覆盖 `data/藏书名册（核验补全版）.xlsx` → `npm run build:data`（生成 `public/books.json`，自动合并已有封面索引）
 - 补抓封面：`npm run fetch:covers`（需要 `pip3 install requests pillow`；豆瓣接口非官方，失败可重跑补抓；已有封面会跳过，`--force` 可强制重抓）
+- 人工封面：`public/covers/overrides.json` 按索书号指定封面文件（如 `{"编图-215": "manual-215.webp"}`），优先级高于豆瓣封面，用于豆瓣无条目或上图封面错配的书；上海图书馆封面接口若绑定错误书影，还需在 `src/App.tsx` 的 `BROKEN_SH_COVERS` 中加入该馆藏 instanceId 以禁用外链兜底
 - 封面来源：豆瓣移动接口 `https://m.douban.com/rexxar/api/v2/book/<subjectId>`；豆瓣图片有防盗链，无法直接外链，所以构建时下载并压缩为 240×360 以内的 WebP 缩略图落地
