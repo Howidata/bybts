@@ -22,8 +22,9 @@
   --color-verify-mute: #786b5a;
   --color-verify-none: #9a8e7c;
 
-  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  /* 全站宋体：仿“学习强国”所用雅宋屏显宋体风格（方正雅宋为商业字体，此处以各平台屏显宋体近似） */
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "Noto Serif SC", "SimSun", "NSimSun", Georgia, "Times New Roman", serif;
+  --font-sans: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "Source Han Serif CN", "Noto Serif SC", "SimSun", "NSimSun", Georgia, "Times New Roman", serif;
   --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, "Courier New", monospace;
 
   --shadow-card:
