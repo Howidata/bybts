@@ -244,7 +244,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/50">
       {/* 头部 */}
-      <header className="border-b border-gray-200/80 bg-white/90 backdrop-blur-md shadow-sm">
+      <header className="border-b border-amber-200/70 bg-gradient-to-b from-[#f1e2a1] via-[#eee3c7] to-[#eee3d1] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <img
@@ -254,13 +254,13 @@ export default function App() {
               draggable={false}
             />
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">编研部藏书检索系统</h1>
-              <p className="text-xs text-gray-500 truncate">馆藏书目数据库 · 共收录 {stats.total} 条记录</p>
+              <h1 className="text-lg sm:text-xl font-bold text-[#4a3410] truncate">编研部藏书检索系统</h1>
+              <p className="text-xs text-[#7a5c2e] truncate">馆藏书目数据库 · 共收录 {stats.total} 条记录</p>
             </div>
           </div>
           <button
             onClick={handleReset}
-            className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center gap-1.5 flex-shrink-0"
+            className="text-sm text-[#5b3a12] bg-white/70 hover:bg-white/90 backdrop-blur-sm border border-white/70 shadow-sm px-4 py-2 rounded-lg transition-colors flex items-center gap-1.5 flex-shrink-0"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
