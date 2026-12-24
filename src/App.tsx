@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { bookDatabase, type Book } from './data/books';
-import headerBanner from './assets/header.jpeg';
+import siteLogo from './assets/logo.png';
 
 type BookKey = keyof Book;
 
@@ -243,37 +243,24 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-indigo-50/50">
-      {/* 头部：以头图为背景的品牌栏 */}
-      <header className="relative overflow-hidden border-b border-amber-200/70 shadow-sm bg-gradient-to-b from-[#f1e2a1] via-[#eee3c7] to-[#eee3d1]">
-        {/* 桌面端：头图铺满整个头部高度、右对齐完整展示 */}
-        <div
-          className="site-header-bg absolute inset-0 hidden lg:block"
-          style={{ backgroundImage: `url(${headerBanner})` }}
-          aria-hidden="true"
-        />
-        {/* 移动端 / 平板端：头图满宽置于头部上方 */}
-        <img
-          src={headerBanner}
-          alt="上海档案 · 存史 资政 育人"
-          className="block w-full h-auto lg:hidden select-none"
-          draggable={false}
-        />
-
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 lg:py-0 lg:h-[148px] flex items-center justify-between gap-3">
+      {/* 头部 */}
+      <header className="border-b border-gray-200/80 bg-white/90 backdrop-blur-md shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 lg:w-11 lg:h-11 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-600/20 flex-shrink-0">
-              <svg className="w-5 h-5 lg:w-6 lg:h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </div>
+            <img
+              src={siteLogo}
+              alt="上海档案"
+              className="h-11 lg:h-12 w-auto flex-shrink-0 select-none"
+              draggable={false}
+            />
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-[#4a3410] truncate">编研部藏书检索系统</h1>
-              <p className="text-xs text-[#7a5c2e] truncate">馆藏书目数据库 · 共收录 {stats.total} 条记录</p>
+              <h1 className="text-lg sm:text-xl font-bold text-gray-900 truncate">编研部藏书检索系统</h1>
+              <p className="text-xs text-gray-500 truncate">馆藏书目数据库 · 共收录 {stats.total} 条记录</p>
             </div>
           </div>
           <button
             onClick={handleReset}
-            className="text-sm text-[#5b3a12] bg-white/70 hover:bg-white/90 backdrop-blur-sm border border-white/70 shadow-sm px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 flex-shrink-0"
+            className="text-sm text-gray-500 hover:text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors flex items-center gap-1.5 flex-shrink-0"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
