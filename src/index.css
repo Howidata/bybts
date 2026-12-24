@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* 表格行过渡动画 */
+tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+/* 搜索高亮 */
+mark {
+  animation: highlight-fade 0.3s ease;
+}
+
+@keyframes highlight-fade {
+  from {
+    background-color: transparent;
+  }
+  to {
+    background-color: #fef08a;
+  }
+}
+
+/* 拖拽区域动画 */
+@keyframes pulse-border {
+  0%, 100% {
+    border-color: #93c5fd;
+  }
+  50% {
+    border-color: #3b82f6;
+  }
+}
+
+/* 页面加载动画 */
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+main > * {
+  animation: slide-up 0.4s ease forwards;
+}
+
+main > *:nth-child(1) { animation-delay: 0s; }
+main > *:nth-child(2) { animation-delay: 0.1s; }
+main > *:nth-child(3) { animation-delay: 0.2s; }
+main > *:nth-child(4) { animation-delay: 0.3s; }
