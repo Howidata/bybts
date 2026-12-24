@@ -7,7 +7,7 @@
 - 筛选：在库状态（在库 / 借出）、出版信息核验状态（已核验 / 候选待确认 / 多版本待定 / 有出入 / 存疑未采信 / 未找到）
 - 排序：点击表头对任意列升序 / 降序排列（空值自动排在末尾）
 - 分页：每页 15 条，支持首尾页、上下页与页码跳转
-- 封面展示：三级降级——优先显示本地缓存的豆瓣真实书影（`public/covers/<subjectId>.webp`，由 `scripts/fetch_covers.py` 抓取压缩，共 523 张、覆盖 532 条记录），没有则外链上海图书馆封面接口（`https://vufind.library.sh.cn/Cover/Show?instanceId=...`，馆方多为自动生成的文字封面卡），都没有时显示书壳占位卡
+- 封面展示：四级降级——优先显示本地豆瓣真实书影（`public/covers/<subjectId>.webp`，由 `scripts/fetch_covers.py` 抓取压缩，523 张/覆盖 532 条）→ 本地孔夫子旧书网书影（`public/covers/kfz_<书目id>.webp`，由 `scripts/fetch_kongfz.py` 抓取，年鉴方志较全）→ 上海图书馆封面外链（`https://vufind.library.sh.cn/Cover/Show?instanceId=...`，馆方多为自动生成的文字封面卡）→ 书壳占位卡；上图书影若确认错配，加入 `src/App.tsx` 的 `BROKEN_SH_COVERS` 屏蔽外链
 - 详情弹窗：展示出版社、出版年份、原题名（如有）、豆瓣链接、ISBN/ISSN、在库状态，以及核验来源、核验说明、候选记录、上海图书馆馆藏记录链接与国家图书馆记录链接（如有）
 - 响应式布局：桌面端表格 + 移动端卡片
 - 异步加载：书目数据存放在 `public/books.json`，页面先渲染框架再异步加载数据，带加载中与失败重试状态；主 JS 包约 177 KB（gzip 54 KB），数据文件约 1.1 MB（gzip 161 KB）
@@ -28,5 +28,6 @@
 
 - 更新名册：覆盖 `data/藏书名册（核验补全版）.xlsx` → `npm run build:data`（生成 `public/books.json`，自动合并已有封面索引）
 - 补抓封面：`npm run fetch:covers`（需要 `pip3 install requests pillow`；豆瓣接口非官方，失败可重跑补抓；已有封面会跳过，`--force` 可强制重抓）
+- 补抓孔夫子封面：`npm run fetch:kongfz`（为仍无本地封面的书从孔夫子旧书网抓取，串行限速 3~5 秒/本，每 20 本长休息；被限流时冷却 120 秒重试，单次请求 300 秒无响应自动中断并保存进度；无匹配的书记入 `scripts/.kongfz_state.json` 不重复请求，`--force`/`--retry-misses` 可重试；`--limit N` 可分批；孔夫子匿名接口有频率限制，连续请求后会提示“请登录后再进行访问”，可等待冷却后重跑，或登录孔夫子后把浏览器 Cookie 通过 `--cookie "..."` / 环境变量 `KONGFZ_COOKIE` 传入）
 - 人工封面：`public/covers/overrides.json` 按索书号指定封面文件（如 `{"编图-215": "manual-215.webp"}`），优先级高于豆瓣封面，用于豆瓣无条目或上图封面错配的书；上海图书馆封面接口若绑定错误书影，还需在 `src/App.tsx` 的 `BROKEN_SH_COVERS` 中加入该馆藏 instanceId 以禁用外链兜底
 - 封面来源：豆瓣移动接口 `https://m.douban.com/rexxar/api/v2/book/<subjectId>`；豆瓣图片有防盗链，无法直接外链，所以构建时下载并压缩为 240×360 以内的 WebP 缩略图落地

@@ -5,3 +5,5 @@ build/
 .DS_Store
 __pycache__/
 *.pyc
+scripts/.kongfz_state.json
+.kongfz_state.json.tmp

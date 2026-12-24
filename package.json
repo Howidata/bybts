@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "build:data": "python3 scripts/build_books.py",
-    "fetch:covers": "python3 scripts/fetch_covers.py"
+    "fetch:covers": "python3 scripts/fetch_covers.py",
+    "fetch:kongfz": "python3 scripts/fetch_kongfz.py"
   },
   "dependencies": {
     "react": "^18.2.0",

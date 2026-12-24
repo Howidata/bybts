@@ -58,12 +58,12 @@ function getCoverUrl(book: Book): string {
   return `https://vufind.library.sh.cn/Cover/Show?instanceId=${match[1]}`;
 }
 
-/** 本地缓存的豆瓣真实书影（构建时抓取并压缩，路径相对站点根目录） */
+/** 本地缓存的书影：豆瓣真实书影优先，其次孔夫子旧书网书影（均为构建时抓取压缩，路径相对站点根目录） */
 function getLocalCoverUrl(book: Book): string {
   return book.封面 ? `${import.meta.env.BASE_URL}${book.封面}` : '';
 }
 
-/** 封面缩略图：本地豆瓣真封面 → 上图外链 → 书壳占位卡，逐级降级 */
+/** 封面缩略图：本地书影（豆瓣 → 孔夫子）→ 上图外链 → 书壳占位卡，逐级降级 */
 function BookCover({ book, className = '' }: { book: Book; className?: string }) {
   const localUrl = getLocalCoverUrl(book);
   const remoteUrl = getCoverUrl(book);

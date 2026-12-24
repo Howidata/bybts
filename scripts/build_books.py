@@ -22,6 +22,7 @@ DEFAULT_XLSX = ROOT / "data" / "藏书名册（核验补全版）.xlsx"
 OUT_JSON = ROOT / "public" / "books.json"
 COVERS_INDEX = ROOT / "public" / "covers" / "index.json"
 COVERS_OVERRIDES = ROOT / "public" / "covers" / "overrides.json"
+KONGFAZ_INDEX = ROOT / "public" / "covers" / "kongfz.json"
 SHEET_NAME = "藏书名册（核验补全）"
 
 def clean(value) -> str:
@@ -123,13 +124,20 @@ def main() -> None:
     overrides = {}
     if COVERS_OVERRIDES.exists():
         overrides = json.loads(COVERS_OVERRIDES.read_text(encoding="utf-8"))
+    # 孔夫子书影（由 scripts/fetch_kongfz.py 生成），按「编号|文献名」索引
+    kongfz = {}
+    if KONGFAZ_INDEX.exists():
+        kongfz = json.loads(KONGFAZ_INDEX.read_text(encoding="utf-8"))
     for b in books:
         m = re.search(r"/subject/(\d+)", b["豆瓣链接"])
         sid = m.group(1) if m else ""
+        kfz_key = f"{b['编号']}|{b['文献名']}"
         if b["编号"] in overrides:
             b["封面"] = f"covers/{overrides[b['编号']]}"
         elif sid and sid in covers:
             b["封面"] = f"covers/{covers[sid]}"
+        elif kfz_key in kongfz:
+            b["封面"] = f"covers/{kongfz[kfz_key]}"
         else:
             b["封面"] = ""
 
