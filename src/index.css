@@ -70,44 +70,11 @@ main > *:nth-child(2) { animation-delay: 0.1s; }
 main > *:nth-child(3) { animation-delay: 0.2s; }
 main > *:nth-child(4) { animation-delay: 0.3s; }
 
-/* 顶部头图横幅：移动端满宽自适应，桌面端定高居中并向两侧渐隐，与背景色无缝衔接 */
-.site-banner {
-  width: 100%;
-  overflow: hidden;
-  background: linear-gradient(180deg, #f1e2a1 0%, #eee3c7 50%, #eee3d1 100%);
-}
-
-.site-banner-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0 auto;
-  user-select: none;
-}
-
-@media (min-width: 640px) {
-  .site-banner-img {
-    width: auto;
-    height: 148px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 40px,
-      #000 calc(100% - 40px),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 40px,
-      #000 calc(100% - 40px),
-      transparent 100%
-    );
-  }
-}
-
-@media (min-width: 1024px) {
-  .site-banner-img {
-    height: 176px;
-  }
+/* 桌面端头部背景：头图右对齐并按头部高度完整展示，左缘渐隐融入米金色底 */
+.site-header-bg {
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: auto 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px);
 }
