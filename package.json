@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "build:data": "python3 scripts/build_books.py"
+    "build:data": "python3 scripts/build_books.py",
+    "fetch:covers": "python3 scripts/fetch_covers.py"
   },
   "dependencies": {
     "react": "^18.2.0",
