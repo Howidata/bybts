@@ -38,6 +38,45 @@ const verifySelectClass: Record<string, string> = {
   未找到: 'bg-slate-500 text-white',
 };
 
+/** 从馆藏记录链接中提取 instanceId，拼出上海图书馆封面图外链（仅存 URL，不落地图片） */
+function getCoverUrl(book: Book): string {
+  const link = book.馆藏记录;
+  if (!link) return '';
+  const match = link.match(/\/Record\/([^/?#]+)/);
+  return match ? `https://vufind.library.sh.cn/Cover/Show?instanceId=${match[1]}` : '';
+}
+
+/** 封面缩略图：直接引用外链；无链接或加载失败时显示文字占位卡 */
+function BookCover({ book, className = '' }: { book: Book; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const url = getCoverUrl(book);
+
+  if (!url || failed) {
+    return (
+      <div
+        className={`${className} flex-shrink-0 rounded-md bg-gradient-to-br from-amber-100 to-amber-200 border border-amber-300/70 flex items-center justify-center overflow-hidden`}
+        title="暂无封面"
+      >
+        <span className="text-[10px] leading-tight text-amber-800 font-medium text-center px-1 line-clamp-3">
+          {book.文献名 ? book.文献名.slice(0, 8) : '暂无封面'}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={url}
+      alt={`${book.文献名 || '图书'} 封面`}
+      loading="lazy"
+      decoding="async"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+      className={`${className} flex-shrink-0 object-cover rounded-md border border-gray-200 bg-gray-50 shadow-sm`}
+    />
+  );
+}
+
 export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchField, setSearchField] = useState<string>('all');
@@ -458,10 +497,13 @@ export default function App() {
                             {highlightText(row.编号, searchTerm)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-sm font-medium text-gray-900 max-w-[240px]">
-                          <span className="block truncate" title={row.文献名}>
-                            {row.文献名 ? highlightText(row.文献名, searchTerm) : <span className="text-gray-300">（题名未著录）</span>}
-                          </span>
+                        <td className="px-4 py-2.5 text-sm font-medium text-gray-900 max-w-[300px]">
+                          <div className="flex items-center gap-3">
+                            <BookCover book={row} className="w-9 h-12" />
+                            <span className="min-w-0 truncate" title={row.文献名}>
+                              {row.文献名 ? highlightText(row.文献名, searchTerm) : <span className="text-gray-300">（题名未著录）</span>}
+                            </span>
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-sm text-gray-700 max-w-[180px]">
                           <span className="block truncate" title={row.责任者}>
@@ -524,36 +566,39 @@ export default function App() {
                     className="p-4 hover:bg-blue-50/40 transition-colors cursor-pointer"
                     onClick={() => setSelectedBook(row)}
                   >
-                    <div className="flex justify-between items-start gap-3">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 font-mono text-sm font-bold tracking-wide">
-                            {row.编号}
-                          </span>
-                          <StockBadge status={row.在库状态} />
-                          <VerifyBadge status={row.核验状态} />
+                    <div className="flex items-start gap-3">
+                      <BookCover book={row} className="w-14 h-[76px]" />
+                      <div className="flex-1 min-w-0 flex justify-between items-start gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 font-mono text-sm font-bold tracking-wide">
+                              {row.编号}
+                            </span>
+                            <StockBadge status={row.在库状态} />
+                            <VerifyBadge status={row.核验状态} />
+                          </div>
+                          <h3 className="font-medium text-gray-900 text-sm">
+                            {row.文献名 ? highlightText(row.文献名, searchTerm) : <span className="text-gray-300">（题名未著录）</span>}
+                          </h3>
+                          <p className="text-xs text-gray-500 mt-1">
+                            {[row.责任者, row.出版社, row.年份 ? `${row.年份}年` : ''].filter(Boolean).join(' · ') || '出版信息未著录'}
+                          </p>
+                          {row['ISBN/ISSN编号'] && (
+                            <p className="text-xs text-gray-400 mt-0.5 font-mono">ISBN {row['ISBN/ISSN编号']}</p>
+                          )}
                         </div>
-                        <h3 className="font-medium text-gray-900 text-sm">
-                          {row.文献名 ? highlightText(row.文献名, searchTerm) : <span className="text-gray-300">（题名未著录）</span>}
-                        </h3>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {[row.责任者, row.出版社, row.年份 ? `${row.年份}年` : ''].filter(Boolean).join(' · ') || '出版信息未著录'}
-                        </p>
-                        {row['ISBN/ISSN编号'] && (
-                          <p className="text-xs text-gray-400 mt-0.5 font-mono">ISBN {row['ISBN/ISSN编号']}</p>
+                        {row.豆瓣链接 && (
+                          <a
+                            href={row.豆瓣链接}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-blue-600 hover:underline flex-shrink-0"
+                            onClick={e => e.stopPropagation()}
+                          >
+                            豆瓣 ↗
+                          </a>
                         )}
                       </div>
-                      {row.豆瓣链接 && (
-                        <a
-                          href={row.豆瓣链接}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-xs text-blue-600 hover:underline flex-shrink-0"
-                          onClick={e => e.stopPropagation()}
-                        >
-                          豆瓣 ↗
-                        </a>
-                      )}
                     </div>
                   </div>
                 ))}
@@ -638,19 +683,22 @@ export default function App() {
             {/* 弹窗头部 */}
             <div className={`px-6 py-4 ${selectedBook.在库状态 === '在库' ? 'bg-gradient-to-r from-green-50 to-emerald-50' : 'bg-gradient-to-r from-orange-50 to-amber-50'}`}>
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-mono text-sm font-bold tracking-wide shadow-sm">
-                      <span className="text-[11px] font-sans font-normal text-amber-700">索书号</span>
-                      {selectedBook.编号}
-                    </span>
-                    <StockBadge status={selectedBook.在库状态} />
-                    <VerifyBadge status={selectedBook.核验状态} />
+                <div className="flex items-start gap-4 min-w-0">
+                  <BookCover book={selectedBook} className="w-20 h-[108px] mt-1" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-mono text-sm font-bold tracking-wide shadow-sm">
+                        <span className="text-[11px] font-sans font-normal text-amber-700">索书号</span>
+                        {selectedBook.编号}
+                      </span>
+                      <StockBadge status={selectedBook.在库状态} />
+                      <VerifyBadge status={selectedBook.核验状态} />
+                    </div>
+                    <h2 className="text-lg font-bold text-gray-900 break-words">
+                      {selectedBook.文献名 || '（题名未著录）'}
+                    </h2>
+                    <p className="text-sm text-gray-500 mt-0.5">{selectedBook.责任者 || '责任者未著录'}</p>
                   </div>
-                  <h2 className="text-lg font-bold text-gray-900 break-words">
-                    {selectedBook.文献名 || '（题名未著录）'}
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-0.5">{selectedBook.责任者 || '责任者未著录'}</p>
                 </div>
                 <button
                   onClick={() => setSelectedBook(null)}
