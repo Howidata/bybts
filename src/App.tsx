@@ -7,7 +7,7 @@ type BookKey = keyof Book;
 const data = bookDatabase;
 
 const headers: { key: BookKey; label: string }[] = [
-  { key: '编号', label: '编号' },
+  { key: '编号', label: '索书号' },
   { key: '文献名', label: '文献名' },
   { key: '责任者', label: '责任者' },
   { key: '年份', label: '年份' },
@@ -314,7 +314,7 @@ export default function App() {
                 type="text"
                 value={searchTerm}
                 onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
-                placeholder="输入关键词搜索：文献名、责任者、出版社、ISBN、编号..."
+                placeholder="输入关键词搜索：文献名、责任者、出版社、索书号、ISBN..."
                 className="w-full pl-12 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 outline-none transition-all text-gray-700 placeholder-gray-400 bg-gray-50/50 focus:bg-white"
               />
               {searchTerm && (
@@ -453,8 +453,10 @@ export default function App() {
                   <tbody className="divide-y divide-gray-100">
                     {paginatedData.map(row => (
                       <tr key={row.id} className="hover:bg-blue-50/40 transition-colors group">
-                        <td className="px-4 py-3 text-sm text-gray-500 font-mono whitespace-nowrap">
-                          {highlightText(row.编号, searchTerm)}
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-mono text-sm font-bold tracking-wide shadow-sm">
+                            {highlightText(row.编号, searchTerm)}
+                          </span>
                         </td>
                         <td className="px-4 py-3 text-sm font-medium text-gray-900 max-w-[240px]">
                           <span className="block truncate" title={row.文献名}>
@@ -525,7 +527,9 @@ export default function App() {
                     <div className="flex justify-between items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <span className="text-xs text-gray-400 font-mono">{row.编号}</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 font-mono text-sm font-bold tracking-wide">
+                            {row.编号}
+                          </span>
                           <StockBadge status={row.在库状态} />
                           <VerifyBadge status={row.核验状态} />
                         </div>
@@ -617,7 +621,7 @@ export default function App() {
         {/* 底部 */}
         <div className="mt-6 text-center text-sm text-gray-400 pb-8">
           <p>书目数据已内嵌于网页中，无需上传文件即可直接搜索</p>
-          <p className="mt-1">支持按编号、文献名、责任者、出版社、ISBN/ISSN编号、核验状态等多字段检索</p>
+          <p className="mt-1">支持按索书号、文献名、责任者、出版社、ISBN/ISSN编号、核验状态等多字段检索</p>
         </div>
       </main>
 
@@ -636,7 +640,10 @@ export default function App() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="text-xs text-gray-400 font-mono">{selectedBook.编号}</span>
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-amber-900 font-mono text-sm font-bold tracking-wide shadow-sm">
+                      <span className="text-[11px] font-sans font-normal text-amber-700">索书号</span>
+                      {selectedBook.编号}
+                    </span>
                     <StockBadge status={selectedBook.在库状态} />
                     <VerifyBadge status={selectedBook.核验状态} />
                   </div>
