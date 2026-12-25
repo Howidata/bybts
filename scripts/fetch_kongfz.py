@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import hashlib
 import io
 import json
 import os
@@ -266,6 +267,12 @@ def search_candidates(session: requests.Session, book: dict, timeout: int, coold
     return sorted(scored.values(), key=lambda x: (-x[0], -int(x[1].get("imgCount") or 0)))
 
 
+# 已知占位图（压缩后的 webp 字节 md5）：孔网卖家上传的「暂无封面，请联系客服拍照」占位图
+KNOWN_PLACEHOLDER_MD5 = {
+    "e391770c399691b474f6b27098a61a57",
+}
+
+
 def process_image(raw: bytes) -> bytes | None:
     """中心裁成 3:4，缩到 240×320 的 WebP。"""
     try:
@@ -290,7 +297,10 @@ def process_image(raw: bytes) -> bytes | None:
     im = im.resize(TARGET_SIZE, Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
-    return buf.getvalue()
+    out = buf.getvalue()
+    if hashlib.md5(out).hexdigest() in KNOWN_PLACEHOLDER_MD5:
+        return None  # 卖家占位图，当作没有封面处理
+    return out
 
 
 def download_cover(session: requests.Session, item: dict, timeout: int) -> bytes | None:

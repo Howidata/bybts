@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import re
@@ -40,6 +41,11 @@ UA = (
 )
 MAX_SIZE = (240, 360)  # 缩略图最大宽高，列表/弹窗展示足够
 WEBP_QUALITY = 75
+
+# 已知占位图的 md5（压缩后的 webp 字节）：当当网「暂无图片」占位图（豆瓣条目引用了它）
+KNOWN_PLACEHOLDER_MD5 = {
+    "f5c8ff1f1d4ef540c1d1f8c175ed9a0f",
+}
 
 
 def subject_id(link: str) -> str:
@@ -89,10 +95,20 @@ def fetch_cover(sid: str, session: requests.Session, retries: int = 2) -> tuple[
             # 豆瓣上不少条目引用的是“淘书网暂无图片”之类的 200x200 方形占位图
             if im.width <= 210 and im.height <= 210:
                 return "placeholder", None, f"placeholder {im.width}x{im.height}"
+            # 当当网「暂无图片」占位图：正方形、近纯白、对比度极低
+            gray = im.convert("L").resize((40, 40))
+            px = list(gray.get_flattened_data()) if hasattr(gray, "get_flattened_data") else list(gray.getdata())
+            mean = sum(px) / len(px)
+            std = (sum((v - mean) ** 2 for v in px) / len(px)) ** 0.5
+            if im.width == im.height and mean > 235 and std < 20:
+                return "placeholder", None, f"flat square placeholder {im.width}x{im.height}"
             im.thumbnail(MAX_SIZE, Image.LANCZOS)
             buf = io.BytesIO()
             im.save(buf, "WEBP", quality=WEBP_QUALITY, method=6)
-            return "ok", buf.getvalue(), f"{im.width}x{im.height}"
+            out = buf.getvalue()
+            if hashlib.md5(out).hexdigest() in KNOWN_PLACEHOLDER_MD5:
+                return "placeholder", None, "known placeholder (当当暂无图片)"
+            return "ok", out, f"{im.width}x{im.height}"
         except Exception as e:  # noqa: BLE001
             last_err = f"{type(e).__name__}: {str(e)[:60]}"
             time.sleep(1.0 * (attempt + 1))
