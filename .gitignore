@@ -7,3 +7,8 @@ __pycache__/
 *.pyc
 scripts/.kongfz_state.json
 .kongfz_state.json.tmp
+
+# 原始藏书名册与备份（含借用人等内部字段，不入库）
+data/*.xlsx
+data/*.xls
+data/*.csv

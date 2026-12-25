@@ -1037,13 +1037,6 @@ export default function App() {
                 </div>
               </dl>
 
-              {selectedBook.借用人 && (
-                <div className="mt-3 flex items-center gap-3 p-3 bg-orange-50 border border-orange-200 rounded-xl">
-                  <span className="text-[11px] tracking-[0.2em] text-orange-600 w-[60px] flex-shrink-0">借用人</span>
-                  <span className="text-sm text-orange-700 font-medium">{selectedBook.借用人}</span>
-                </div>
-              )}
-
               {/* 核验信息 */}
               <div className="mt-6">
                 <h3 className="flex items-center gap-2 text-[11px] tracking-[0.24em] text-ink-muted mb-3">

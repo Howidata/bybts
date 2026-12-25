@@ -61,7 +61,6 @@ def build_rows(xlsx: Path) -> list[dict]:
     c_press = find_col("出版社")
     c_douban = find_col("豆瓣信息")
     c_status = find_col("在库状态")
-    c_borrower = find_col("借用人")
     c_isbn = find_col("ISBN")
     c_verify = find_col("核验状态")
     c_source = find_col("核验来源")
@@ -96,7 +95,6 @@ def build_rows(xlsx: Path) -> list[dict]:
                 "出版社": clean(cells[c_press].value),
                 "豆瓣链接": douban,
                 "在库状态": "借出" if status == "借出" else "在库",
-                "借用人": clean(cells[c_borrower].value),
                 "ISBN/ISSN编号": clean(cells[c_isbn].value),
                 "核验状态": clean(cells[c_verify].value) or "未核验",
                 "核验来源": clean(cells[c_source].value),
