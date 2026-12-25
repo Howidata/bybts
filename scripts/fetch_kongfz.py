@@ -352,7 +352,6 @@ def main() -> int:
     ap.add_argument("--rest-every", type=int, default=20, help="每处理 N 本长休息一次（0=不休息）")
     ap.add_argument("--retry-misses", action="store_true", help="重试此前记录为无匹配的书")
     ap.add_argument("--cookie", default="", help="可选：浏览器登录后的 Cookie 字符串（或设置环境变量 KONGFZ_COOKIE），可降低被限流概率")
-    ap.add_argument("--cookie", default="", help="可选：浏览器登录后的 Cookie 字符串（或设置环境变量 KONGFZ_COOKIE），可降低被限流概率")
     args = ap.parse_args()
 
     books = json.loads(BOOKS_JSON.read_text(encoding="utf-8"))
@@ -382,9 +381,6 @@ def main() -> int:
 
     session = requests.Session()
     session.trust_env = False  # 不经过系统代理，直连
-    cookie = args.cookie or os.environ.get("KONGFZ_COOKIE", "")
-    if cookie:
-        HEADERS["Cookie"] = cookie
     cookie = args.cookie or os.environ.get("KONGFZ_COOKIE", "")
     if cookie:
         HEADERS["Cookie"] = cookie
