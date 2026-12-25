@@ -7,7 +7,7 @@
 - 筛选：在库状态（在库 / 借出）、出版信息核验状态（已核验 / 候选待确认 / 多版本待定 / 有出入 / 存疑未采信 / 未找到）
 - 排序：点击表头对任意列升序 / 降序排列（空值自动排在末尾）
 - 分页：每页 15 条，支持首尾页、上下页与页码跳转
-- 封面展示：四级降级——优先显示本地豆瓣真实书影（`public/covers/<subjectId>.webp`，由 `scripts/fetch_covers.py` 抓取压缩，523 张/覆盖 532 条）→ 本地孔夫子旧书网书影（`public/covers/kfz_<书目id>.webp`，由 `scripts/fetch_kongfz.py` 抓取，年鉴方志较全；当前 960 张，覆盖 960 条记录）→ 上海图书馆封面外链（`https://vufind.library.sh.cn/Cover/Show?instanceId=...`，馆方多为自动生成的文字封面卡）→ 书壳占位卡；上图书影若确认错配，加入 `src/App.tsx` 的 `BROKEN_SH_COVERS` 屏蔽外链
+- 封面展示：四级降级——优先显示本地豆瓣真实书影（`public/covers/<subjectId>.webp`，由 `scripts/fetch_covers.py` 抓取压缩，523 张/覆盖 532 条）→ 本地孔夫子旧书网书影（`public/covers/kfz_<书目id>.webp`，由 `scripts/fetch_kongfz.py` 抓取，年鉴方志较全；当前 1036 张，覆盖 1036 条记录）→ 上海图书馆封面外链（`https://vufind.library.sh.cn/Cover/Show?instanceId=...`，馆方多为自动生成的文字封面卡）→ 书壳占位卡；上图书影若确认错配，加入 `src/App.tsx` 的 `BROKEN_SH_COVERS` 屏蔽外链
 - 详情弹窗：展示出版社、出版年份、原题名（如有）、豆瓣链接、ISBN/ISSN、在库状态，以及核验来源、核验说明、候选记录、上海图书馆馆藏记录链接与国家图书馆记录链接（如有）
 - 响应式布局：桌面端表格 + 移动端卡片
 - 异步加载：书目数据存放在 `public/books.json`，页面先渲染框架再异步加载数据，带加载中与失败重试状态；主 JS 包约 177 KB（gzip 54 KB），数据文件约 1.1 MB（gzip 161 KB）
