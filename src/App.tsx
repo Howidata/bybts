@@ -274,15 +274,17 @@ export default function App() {
     );
   };
 
-  const VerifyBadge = ({ status }: { status: string }) => (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap ${
-        verifyBadgeClass[status] ?? 'bg-gray-50 text-gray-600 border-gray-300'
-      }`}
-    >
-      {status}
-    </span>
-  );
+  // 「已核验」是绝大多数书目的常态，不在前端展示徽标；只展示需要关注的异常核验状态
+  const VerifyBadge = ({ status }: { status: string }) =>
+    !status || status === '已核验' ? null : (
+      <span
+        className={`inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full border whitespace-nowrap ${
+          verifyBadgeClass[status] ?? 'bg-gray-50 text-gray-600 border-gray-300'
+        }`}
+      >
+        {status}
+      </span>
+    );
 
   const StockBadge = ({ status }: { status: Book['在库状态'] }) =>
     status === '在库' ? (
@@ -760,9 +762,13 @@ export default function App() {
                               )}
                             </td>
                             <td className="px-4 py-3">
-                              <span title={row.核验说明}>
-                                <VerifyBadge status={row.核验状态} />
-                              </span>
+                              {row.核验状态 === '已核验' ? (
+                                <span className="text-ink-muted/40">—</span>
+                              ) : (
+                                <span title={row.核验说明}>
+                                  <VerifyBadge status={row.核验状态} />
+                                </span>
+                              )}
                             </td>
                             <td className="px-4 py-3">
                               <button
